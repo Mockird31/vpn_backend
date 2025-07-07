@@ -1,0 +1,29 @@
+[project]
+name = "vpnapp"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "iro23m350",email = "inyakinro@student.bmstu.ru"}
+]
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "asyncpg (>=0.30.0,<0.31.0)",
+    "sqlalchemy (>=2.0.41,<3.0.0)",
+    "pyyaml (>=6.0.2,<7.0.0)",
+    "python-dotenv (>=1.1.0,<2.0.0)",
+    "fastapi (>=0.115.13,<0.116.0)",
+    "uvicorn (>=0.35.0,<0.36.0)",
+    "alembic (>=1.16.2,<2.0.0)"
+]
+
+[tool.poetry]
+packages = [{include = "*", from = "src"}]
+
+[tool.poetry.scripts]
+start = "main:main"
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

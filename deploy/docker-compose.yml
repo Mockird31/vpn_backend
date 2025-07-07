@@ -1,0 +1,40 @@
+services:
+  postgres:
+    build:
+      context: ./images/postgres
+      dockerfile: Dockerfile
+    restart: always
+    container_name: postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_HOST: ${POSTGRES_HOST}
+    ports:
+      - '${POSTGRES_PORT}:${POSTGRES_PORT}'
+    volumes:
+      - 'pgdata:/var/lib/postgresql/data'
+      - './_postgres:/docker-entrypoint-initdb.d'
+    command: [
+      "postgres",
+      "-c",
+      "config_file=/etc/postgresql/postgresql.conf"
+    ]
+    tty: true
+
+  api:
+    build:
+      context: ./images/api
+      dockerfile: Dockerfile
+    container_name: vpnapp
+    restart: always
+    ports:
+      - '8080:8080'
+    tty: true
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
+    driver: local
