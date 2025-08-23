@@ -4,16 +4,16 @@ WORKDIR /app
 
 RUN pip3 install poetry
 
-COPY migrations .
-COPY src .
-COPY .env .
-
+COPY migrations ./migrations
+COPY src ./src
+COPY .env .env
 COPY alembic.ini .
-COPY makefile .
 COPY poetry.lock .
 COPY pyproject.toml .
+COPY README.md .
 
 RUN poetry install
 
-CMD ["poetry", "run", "start"]
+EXPOSE 8080
 
+CMD ["poetry", "run", "python", "src/main.py"]

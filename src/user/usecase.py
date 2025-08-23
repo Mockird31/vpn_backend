@@ -1,6 +1,8 @@
 from user.repository import UserRepository
 from user.schemas import CreateUserRequest
-from subscription.usecase import SubscriptionUsecase
+
+# from subscription.usecase import SubscriptionUsecase
+
 import exceptions.exceptions as exc
 
 class UserUsecase:
@@ -22,7 +24,10 @@ class UserUsecase:
 
     @classmethod
     async def create_user(cls, userData: CreateUserRequest) -> int:
+
+        from subscription.repository import SubscriptionRepository
+
         user_id = await UserRepository.create_user(userData)
-        await SubscriptionUsecase.create_subscription(user_id)
+        await SubscriptionRepository.create_subscription(user_id)
         return user_id
     

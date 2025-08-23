@@ -1,6 +1,6 @@
 from sqlalchemy import select, update
 from db.database import DBConnection
-from subscription.models import SubscriptionORM
+from db.models import SubscriptionORM
 import exceptions.exceptions as exc
 from subscription.schemas import SubscriptionType
 import datetime
@@ -17,7 +17,17 @@ def convert_subscription_type_to_str(type: SubscriptionType) -> str:
         return "MINIMUM"
     elif type == SubscriptionType.MEDIUM:
         return "MEDIUM"
-    return "MAXIMUM"
+    return "MAXIMUM" 
+
+def convert_subscription_int_to_type(type_int: int) -> SubscriptionType:
+    if type_int == 200:
+        return SubscriptionType.MINIMUM
+    elif type_int == 300:
+        return SubscriptionType.MEDIUM
+    elif type_int == 400:
+        return SubscriptionType.MAXIMUM
+    else:
+        return SubscriptionType.MINIMUM 
     
 class SubscriptionRepository:
     @classmethod
@@ -42,19 +52,21 @@ class SubscriptionRepository:
             stmt = select(SubscriptionORM.type).where(SubscriptionORM.user_id == user_id)
             result = await session.execute(stmt)
 
-            subscription_type = result.scalar_one_or_none()
-            if subscription_type is None:
+            subscription_type_str = result.scalar_one_or_none()
+            if subscription_type_str is None:
                 raise exc.SubscriptionNotExist(f"subscription for user with id: {user_id} doesn't exist")
 
-
-
-            return subscription_type
+            return convert_subscription_str_to_type(subscription_type_str)
     
     @classmethod
     async def update_subscription_time(cls, user_id: int, start: datetime.datetime, end: datetime.datetime, type: SubscriptionType):
         conn = DBConnection()
         async with conn.get_session() as session:
-            stmt = update(SubscriptionORM).where(SubscriptionORM.user_id == user_id).values(start=start, end=end, type=convert_subscription_type_to_str(type))
+            stmt = update(SubscriptionORM).where(SubscriptionORM.user_id == user_id).values(
+                start=start, 
+                end=end, 
+                type=convert_subscription_type_to_str(type)
+            )
             result = await session.execute(stmt)
 
             if result.rowcount == 0:
@@ -67,7 +79,7 @@ class SubscriptionRepository:
         conn = DBConnection()
         async with conn.get_session() as session:
             kwargs = {
-                "type": None,
+                "type": "MINIMUM",
                 "user_id": user_id,
                 "start": datetime.datetime.now() - datetime.timedelta(minutes=1),
                 "end": datetime.datetime.now() - datetime.timedelta(minutes=1),

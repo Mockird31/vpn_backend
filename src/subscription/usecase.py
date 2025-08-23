@@ -23,17 +23,17 @@ class SubscriptionUsecase:
         return start, end, type
 
     @classmethod
-    async def renew_subscription(cls, user_id: int, type: SubscriptionType) -> tuple[datetime.date, datetime.datetime]:
-        start, end = await cls.get_subscription(user_id)
+    async def renew_subscription(cls, user_id: int, type: SubscriptionType) -> tuple[datetime.datetime, datetime.datetime]:
+        start, end, old_type = await cls.get_subscription(user_id)
         curr_time = datetime.datetime.now()
         new_end = calculate_end_subscription(curr_time, type)
         if curr_time > end:
             start = curr_time
         try:
-            await SubscriptionRepository.update_subscription_time(user_id, start, new_end)
+            await SubscriptionRepository.update_subscription_time(user_id, start, new_end, type)
         except exc.BaseVPNException as e:
             raise e
-        return (start, end)
+        return (start, new_end)
 
     @classmethod
     async def create_subscription(cls, user_id: int):

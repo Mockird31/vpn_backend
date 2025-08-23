@@ -4,7 +4,7 @@ from user.schemas import CreateUserRequest
 
 from user.schemas import User
 from db.database import DBConnection
-from user.models import UserORM
+from db.models import UserORM # изменено
 
 class UserRepository:
     @classmethod

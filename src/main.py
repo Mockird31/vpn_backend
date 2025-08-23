@@ -1,6 +1,6 @@
 import uvicorn
 from fastapi import FastAPI
-from subscription import router
+from subscription.router import router as subscription_router  # Более явный импорт
 from contextlib import asynccontextmanager
 from config.config import Config
 from db.database import DBConnection
@@ -15,8 +15,8 @@ async def lifespan(app: FastAPI):
     await DBConnection().close()
 
 app = FastAPI(lifespan=lifespan)
-app.include_router(router.router)
+app.include_router(subscription_router)
 
 if __name__ == "__main__":
     print("Database initialized successfully.")
-    uvicorn.run("vpnapp.main", host="0.0.0.0", port=8080, reload=True)
+    uvicorn.run("main:app", host="0.0.0.0", port=8080, reload=True)
