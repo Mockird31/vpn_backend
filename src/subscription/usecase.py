@@ -24,6 +24,8 @@ class SubscriptionUsecase:
 
     @classmethod
     async def renew_subscription(cls, user_id: int, type: SubscriptionType) -> tuple[datetime.datetime, datetime.datetime]:
+        if user_id is None:
+            raise exc.UserNotExist("user id is undefined")
         start, end, old_type = await cls.get_subscription(user_id)
         curr_time = datetime.datetime.now()
         new_end = calculate_end_subscription(curr_time, type)

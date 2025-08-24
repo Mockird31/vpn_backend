@@ -7,7 +7,7 @@ import exceptions.exceptions as exc
 
 class UserUsecase:
     @classmethod
-    async def get_user_id_by_tg_id(cls, tg_id: int) -> int | None:
+    async def get_user_id_by_tg_id(cls, tg_id: int) -> int:
         try:
             user_id = await UserRepository.get_user_id_by_tg_id(tg_id)
         except exc.BaseVPNException as e:

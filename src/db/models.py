@@ -32,8 +32,8 @@ class ProtocolORM(Base):
 
     id: Mapped[intpk] 
     protocol: Mapped[str] = mapped_column(Text)
-    num_of_devices: Mapped[int] = mapped_column(Integer)
-    admin_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))  # Исправлено на users
+    user_protocol_id: Mapped[int] = mapped_column(Integer)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))  # Исправлено на users
     created_at: Mapped[created_atT]
     updated_at: Mapped[updated_atT]
 
